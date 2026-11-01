@@ -8,12 +8,18 @@ from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnablePassthrough
 os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
 
-# ========== 替换成你的信息 ==========
-MY_API_KEY = "sk-30f237a8abd1e161dcc07c4c6585c543e2720999a58c094acc8d571188cd11aa"
-MY_BASE_URL = "https://discovery-api.intern-ai.org.cn/v1"
-MY_MODEL = "deepseek-v4-pro-0813"
-# ====================================
+from dotenv import load_dotenv
+from openai import OpenAI
 
+# 1. 加载 .env 文件
+load_dotenv()
+
+# 2. 从环境变量中获取
+# 加个空字符串 "" 作为保底默认值
+MY_API_KEY = os.getenv("MY_API_KEY", "")
+MY_BASE_URL = os.getenv("MY_BASE_URL", "")
+MY_MODEL = os.getenv("MY_MODEL", "")
+# 3. 塞给客户端
 os.environ["OPENAI_API_KEY"] = MY_API_KEY
 os.environ["OPENAI_BASE_URL"] = MY_BASE_URL
 llm = ChatOpenAI(model=MY_MODEL, temperature=0)
