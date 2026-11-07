@@ -46,3 +46,9 @@ rag_chain = load_rag()
 def get_answer(question: str) -> str:
     response = rag_chain.invoke(question)
     return str(response.content)
+
+from typing import AsyncIterator
+
+async def stream_answer(question: str) -> AsyncIterator[str]:
+    async for chunk in rag_chain.astream(question):
+        yield str(chunk.content)
