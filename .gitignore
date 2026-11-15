@@ -18,3 +18,6 @@ chroma_db/
 .vscode/
 .idea/
 .DS_Store
+
+# ===== 个人求职材料（本地自用，不进公开仓库）=====
+RESUME.md
