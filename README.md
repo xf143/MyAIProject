@@ -11,7 +11,7 @@
 - 大模型框架: LangChain
 - 向量数据库: ChromaDB
 - 文本嵌入模型: HuggingFace Embeddings (all-MiniLM-L6-v2，384 维)
-- 大模型 API: 上海人工智能实验室「书生·浦语」discovery API（OpenAI 兼容协议，DeepSeek 系列模型）
+- 大模型 API: OpenAI 兼容协议（本次实测使用上海人工智能实验室「书生·浦语」discovery API 的 DeepSeek 系列模型）；换成 DeepSeek / OpenAI / 本地 vLLM 等任意兼容服务只需改 `.env` 三个变量，不改代码
 - 前端交互 (旧版): Streamlit
 
 ## 🚀 核心功能
