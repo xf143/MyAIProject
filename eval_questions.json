@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "question": "FastAPI 的接口文档是怎么自动生成的？",
+    "gold_key": "自动生成 OpenAPI 规范",
+    "category": "Web 框架"
+  },
+  {
+    "id": 2,
+    "question": "为什么同步的阻塞调用不能直接写在 async def 路由里？",
+    "gold_key": "卡死整个事件循环",
+    "category": "Web 框架"
+  },
+  {
+    "id": 3,
+    "question": "SSE 相比 WebSocket 有什么优势？",
+    "gold_key": "自带断线重连机制",
+    "category": "流式输出"
+  },
+  {
+    "id": 4,
+    "question": "SSE 的数据帧格式是怎样的？客户端怎么接收？",
+    "gold_key": "帧与帧之间用一个空行分隔",
+    "category": "流式输出"
+  },
+  {
+    "id": 5,
+    "question": "递归字符切分器是怎么工作的？",
+    "gold_key": "按分隔符优先级依次尝试切分",
+    "category": "检索"
+  },
+  {
+    "id": 6,
+    "question": "向量检索是关键词匹配还是语义匹配？",
+    "gold_key": "语义检索而非关键词匹配",
+    "category": "检索"
+  },
+  {
+    "id": 7,
+    "question": "Chroma 属于哪种类型的数据库？",
+    "gold_key": "嵌入式向量数据库",
+    "category": "存储"
+  },
+  {
+    "id": 8,
+    "question": "top-k 应该怎么设置？",
+    "gold_key": "召回率和上下文噪声之间做权衡",
+    "category": "检索"
+  },
+  {
+    "id": 9,
+    "question": "chunk_overlap 是用来解决什么问题的？",
+    "gold_key": "语义在切分边界被截断",
+    "category": "切分"
+  },
+  {
+    "id": 10,
+    "question": "怎么减少大模型的幻觉？",
+    "gold_key": "把来源片段和相似度分数一并返回",
+    "category": "生成"
+  },
+  {
+    "id": 11,
+    "question": "大模型接口调用失败或超时时该怎么处理？",
+    "gold_key": "指数退避的重试机制",
+    "category": "工程化"
+  },
+  {
+    "id": 12,
+    "question": "服务冷启动慢怎么优化？",
+    "gold_key": "改为持久化模式",
+    "category": "工程化"
+  }
+]

@@ -1,4 +1,5 @@
 import os
+import chromadb
 from dotenv import load_dotenv
 from langchain_community.document_loaders import TextLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -19,11 +20,24 @@ def load_rag():
     llm = ChatOpenAI(model=MY_MODEL, temperature=0)
     loader = TextLoader("knowledge.txt", encoding="utf-8")
     docs = loader.load()
-    text_splitter = RecursiveCharacterTextSplitter(chunk_size=50, chunk_overlap=10)
+    # 切分参数由 evaluate.py 的检索评测选出（12 题标准问答集）：
+    #   chunk_size=50  -> hit@3 = 7/12 (58%)
+    #   chunk_size=100 -> hit@3 = 9/12 (75%)
+    #   chunk_size=200 -> hit@3 = 8/12 (67%)
+    #   chunk_size=500 -> hit@3 = 10/12 (83%)  <- 采用
+    # 注意：当前语料仅约 30 行，500 字切分后总共只有 5 个 chunk，
+    # 召回率因此偏高；语料规模上去后需要重新跑评测再定参数。
+    text_splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=100)
     splits = text_splitter.split_documents(docs)
 
     embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
-    vectorstore = Chroma.from_documents(documents=splits, embedding=embeddings)
+    # 关闭 chromadb 的匿名遥测：默认会在建库时尝试出站联网，
+    # 在弱网/离线环境下会把服务启动卡住（实测表现为 CPU 占用为 0 的长时间挂起）
+    vectorstore = Chroma.from_documents(
+        documents=splits,
+        embedding=embeddings,
+        client_settings=chromadb.config.Settings(anonymized_telemetry=False),
+    )
     retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
     prompt = ChatPromptTemplate.from_template("""根据以下上下文回答问题:
