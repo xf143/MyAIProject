@@ -49,16 +49,19 @@
 ## 💻 本地运行指南
 
 1. 安装依赖
+
 ```bash
 pip install -r requirements.txt
 ```
 
-2. 配置环境变量
+1. 配置环境变量
+
 ```bash
 cp .env.example .env     # 然后填入 MY_API_KEY / MY_BASE_URL / MY_MODEL
 ```
 
-3. 启动 API 服务
+1. 启动 API 服务
+
 ```bash
 uvicorn main:app --reload
 ```
@@ -66,7 +69,7 @@ uvicorn main:app --reload
 启动后可用：
 
 | 地址 | 用途 |
-|---|---|
+| --- | --- |
 | <http://127.0.0.1:8000/> | 服务信息与接口索引 |
 | <http://127.0.0.1:8000/demo> | **浏览器端演示页（流式打字机 + 同步/流式对比 + 实时首字延迟）** |
 | <http://127.0.0.1:8000/docs> | Swagger UI 接口文档 |
@@ -84,7 +87,8 @@ uvicorn main:app --reload
 > 💡 **Swagger UI 会对 `text/event-stream` 做缓冲**，在 `/docs` 里点流式接口只能看到一次性返回的全部帧，
 > **看不到逐字效果**。要演示打字机请用 `/demo`——它用 `fetch` + `ReadableStream` 消费 SSE 帧并逐帧渲染。
 
-4. 可选：跑评测、测试与性能实测
+1. 可选：跑评测、测试与性能实测
+
 ```bash
 pytest -q               # 接口回归测试，桩替换，零成本秒级完成
 python evaluate.py      # 检索质量评测，不消耗 API 额度
@@ -105,7 +109,7 @@ python evaluate.py
 ```
 
 | chunk_size | chunk_overlap | chunk 数 | hit@1 | hit@3 | hit@5 |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 50 | 10 | 49 | 4/12 | 7/12 | 9/12 |
 | 100 | 20 | 26 | 6/12 | 9/12 | 10/12 |
 | 200 | 40 | 11 | 5/12 | 8/12 | 9/12 |
@@ -124,7 +128,7 @@ python bench_latency.py
 ```
 
 | 场景 | 答案字数 | sync_total（完整返回） | ttft（流式首字） | 用户等待缩短 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 短回答（事实问答） | 99 | 1.82s | 1.13s | 0.70s |
 | 长回答（要求展开说明） | 2636 | 45.35s | **6.12s** | **39.23s** |
 
@@ -138,7 +142,7 @@ python bench_latency.py
 **冷启动耗时：约 27s**（多次实测 27-39s），构成拆解：
 
 | 阶段 | 耗时 | 说明 |
-|---|---|---|
+| --- | --- | --- |
 | HuggingFace Hub 联网校验 | ~9s | 模型已缓存后仍会联网检查版本；设 `HF_HUB_OFFLINE=1` 可省掉 |
 | sentence-transformers 模型加载 | ~15s | torch 载入 103 组权重 + 预热推理 |
 | 切分 + 向量化 + 建库 | ~2s | 当前语料仅 5 个 chunk |
@@ -162,8 +166,6 @@ python bench_latency.py
 ---
 
 ## ⚠️ 已知局限与后续计划
-
-这一节是刻意写的——列出自己知道但还没解决的问题，比假装没有更有说服力。
 
 - **语料规模太小**: 仅约 30 行，评测结论与语料规模强相关，需扩到真实规模的文档后重测。
 - **嵌入模型是英文导向的**: `all-MiniLM-L6-v2` 主要针对英文训练，中文语义检索效果打折。换成 `paraphrase-multilingual-MiniLM` 或 `BAAI/bge-small-zh` 是明确的改进方向。
