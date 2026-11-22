@@ -22,6 +22,33 @@ def test_docs_endpoint_available():
     assert client.get("/docs").status_code == 200
 
 
+def test_root_returns_service_info():
+    """根路径返回服务信息与接口索引，不再是 404。"""
+    resp = client.get("/")
+    assert resp.status_code == 200
+    body = resp.json()
+    assert "service" in body
+    assert "endpoints" in body
+    assert "POST /query/stream" in body["endpoints"]
+
+
+def test_demo_page_served():
+    """浏览器端流式演示页能打开，且包含消费 SSE 的前端代码。"""
+    resp = client.get("/demo")
+    assert resp.status_code == 200
+    assert "text/html" in resp.headers["content-type"]
+    assert "ReadableStream" in resp.text
+
+
+def test_openapi_schema_has_tags_and_summaries():
+    """路由带 tags 和 summary，生成的接口文档才是可读的。"""
+    schema = client.get("/openapi.json").json()
+    for path in ("/query", "/query/stream"):
+        op = schema["paths"][path]["post"]
+        assert op["tags"] == ["RAG"]
+        assert op.get("summary")
+
+
 def test_query_returns_answer():
     """同步接口：200 + answer 字段且非空。"""
     resp = client.post("/query", json={"question": QUESTION})

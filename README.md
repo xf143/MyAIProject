@@ -23,14 +23,16 @@
 5. **异步防阻塞**: 针对 LangChain 同步链调用，使用 `run_in_threadpool` 放入线程池处理，避免阻塞 FastAPI 事件循环。
 6. **检索质量评测**: 12 题标准问答集 + 对比实验，量化 `chunk_size` 与 `top-k` 对召回率的影响，切分参数由评测结果选出而非凭感觉。
 7. **接口回归测试**: 基于 pytest + FastAPI TestClient，桩替换 LLM 与嵌入模型，零成本秒级完成，覆盖两个接口的成功路径与参数校验路径。
-8. **环境安全**: 使用 python-dotenv 隐藏敏感配置，防止 API Key 泄露；提供 `.env.example` 模板并锁定依赖版本。
+8. **浏览器端演示页**: `/demo` 用 `fetch` + `ReadableStream` 消费 SSE 帧并逐帧渲染，同时实时显示首字延迟与总耗时。
+9. **环境安全**: 使用 python-dotenv 隐藏敏感配置，防止 API Key 泄露；提供 `.env.example` 模板并锁定依赖版本。
 
 ## 📁 项目文件结构
 
 ```text
-├── main.py              # FastAPI 路由与接口定义（/query、/query/stream）
+├── main.py              # FastAPI 路由与接口定义（/、/query、/query/stream、/demo）
 ├── schemas.py           # Pydantic 请求/响应数据模型（含输入长度校验）
 ├── rag_core.py          # RAG 核心逻辑（剥离 UI，含普通调用与流式生成器）
+├── static/demo.html     # 浏览器端流式演示页（fetch + ReadableStream 消费 SSE）
 ├── evaluate.py          # 检索质量评测脚本（只跑检索链路，零 API 成本）
 ├── eval_questions.json  # 12 题标准问答集（含 gold_key 标注）
 ├── bench_latency.py     # 响应延迟实测脚本（同步 vs 流式，真实调用）
@@ -60,10 +62,23 @@ cp .env.example .env     # 然后填入 MY_API_KEY / MY_BASE_URL / MY_MODEL
 ```bash
 uvicorn main:app --reload
 ```
-启动后，访问 <http://127.0.0.1:8000/docs> 即可在 Swagger UI 中进行接口测试。
+
+启动后可用：
+
+| 地址 | 用途 |
+|---|---|
+| <http://127.0.0.1:8000/> | 服务信息与接口索引 |
+| <http://127.0.0.1:8000/demo> | **浏览器端流式演示页（逐字输出 + 实时首字延迟）** |
+| <http://127.0.0.1:8000/docs> | Swagger UI 接口文档 |
+| <http://127.0.0.1:8000/redoc> | ReDoc 接口文档 |
+
+接口清单：
 
 - `POST /query`: 普通同步问答接口
 - `POST /query/stream`: SSE 流式问答接口
+
+> 💡 **Swagger UI 会对 `text/event-stream` 做缓冲**，在 `/docs` 里点流式接口只能看到一次性返回的全部帧，
+> **看不到逐字效果**。要演示打字机请用 `/demo`——它用 `fetch` + `ReadableStream` 消费 SSE 帧并逐帧渲染。
 
 4. 可选：跑评测、测试与性能实测
 ```bash
