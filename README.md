@@ -27,7 +27,7 @@
 
 ## 📁 项目文件结构
 
-```
+```text
 ├── main.py              # FastAPI 路由与接口定义（/query、/query/stream）
 ├── schemas.py           # Pydantic 请求/响应数据模型（含输入长度校验）
 ├── rag_core.py          # RAG 核心逻辑（剥离 UI，含普通调用与流式生成器）
