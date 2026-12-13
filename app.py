@@ -44,7 +44,7 @@ def load_rag():
     embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
     vectorstore = Chroma.from_documents(documents=splits, embedding=embeddings)
 
-    # 检索器（k=3 解决你刚才找不到答案的问题）
+    # 检索器：k=3，在召回率与上下文噪声之间取平衡
     retriever = vectorstore.as_retriever(search_kwargs={"k": 3})
 
     prompt = ChatPromptTemplate.from_template("""
